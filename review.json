@@ -1,0 +1,122 @@
+{
+  "reviewer": "Claude (claude-sonnet-5) via the explorer-checks skill",
+  "resolutions": {
+    "V-17114f": {
+      "verdict": "cleared",
+      "reason": "Not a broken path: books/atomic-history-savannah-river-plant.pdf is tracked and served (verified via direct HTTP fetch: 200, Content-Type application/pdf, Content-Length 12427699). read.html shows it in an <iframe>; headless Chromium's built-in PDF viewer takes over that subframe navigation and the automation harness reports the takeover as net::ERR_ABORTED, not a network failure. Confirmed on 2026-12-10 the same way this was cleared in the prior explorer-checks run on the dev repo at commit 8c2758b5a9 (2026-11-09, id V-2bfa19 there)."
+    },
+    "S-d1a00b": {
+      "verdict": "cleared",
+      "reason": "Not a script sink: sources.html is static HTML written at build time by build/build.py (in the development repo, Robin-IA/savannah-river-plant-explorer-dev) and no script in this repo writes markup at runtime (app.js only sets row.hidden and count.textContent). The flagged rows come from the hand-written source notes in content/sources-chapter2.md; identifiers and hrefs pass through html.escape() and the note text through md_inline(), both in build_sources()/sources() in build.py, and content/ is authored only by the repo owner and merged via reviewed pull requests — no runtime or third-party input reaches this markup. Matches the prior clearance for this id (S-d1a00b) in the dev repo's 2026-11-09 report."
+    },
+    "S-f296f3": {
+      "verdict": "cleared",
+      "reason": "Same as S-d1a00b: static, build-time markup from build.py, escaped fields, owner-authored content only."
+    },
+    "S-b18eba": {
+      "verdict": "cleared",
+      "reason": "Same as S-d1a00b: static, build-time markup from build.py, escaped fields, owner-authored content only."
+    },
+    "S-1cd70a": {
+      "verdict": "cleared",
+      "reason": "Same as S-d1a00b: static, build-time markup from build.py, escaped fields, owner-authored content only."
+    },
+    "A-6c64c1": {
+      "verdict": "cleared",
+      "reason": "Measured 2026-12-10 on index.html: h1, .lede and the search label's max-width/vw clamps (style.css) keep this text within the banner gradient's solid-to-88%-opacity dark-navy region (.banner-veil stops at 0-34% solid var(--night), 34-48% to rgba(12,31,46,.88)); confirmed by screenshot and by measuring each element's right edge as a fraction of the banner width (0.46-0.47, inside the near-solid zone, never reaching the lighter map imagery past ~48%). White/near-white text (#fff, #f1ede6, #e9dcc6) on near-black gives well over 4.5:1. Same banner markup and CSS are shared by every page (written by the same head() function in build.py), so this clears for all of the pages below flagged with the same rule."
+    },
+    "A-1ac6d2": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1; chapter-1.html uses the same head()-generated markup and style.css rules." },
+    "A-fcf340": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-2d464c": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-9a4ed8": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-8cf8fd": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-693f1d": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1; the .search label text (#f1ede6) sits in the same solid-dark region." },
+    "A-5e3201": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-5f06b7": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-2c8611": { "verdict": "cleared", "reason": "Same banner/gradient component as A-6c64c1." },
+    "A-bf27cf": {
+      "verdict": "cleared",
+      "reason": "Keyboard-tested in the browser 2026-12-10: tabbing to the PDF iframe on read.html sets document.activeElement to the iframe and frame-focus.js toggles class has-focus on it (confirmed via a JS check of document.activeElement.className immediately after 15 Tab presses), which style.css (.pdf-frame.has-focus) renders as a clear 3px solid blue outline (confirmed by screenshot). Browsers do not match :focus/:focus-within on an <iframe> once focus moves into its document, which is exactly why frame-focus.js exists; axe/the browser probe cannot see the class toggle because it only reads static computed style, not the live focus event. Matches the prior clearance for this id in the dev repo's 2026-11-09 report."
+    }
+  },
+  "findings": [],
+  "manual": {
+    "security": [
+      { "item": "No secrets", "result": "pass", "note": "Searched every tracked file for credential/token/key patterns; only match is the word \"secret\" in the narrative text (chapter-3-4.html, index.html). The only address in the repo is the Feedback mailto: link." },
+      { "item": "Untrusted data is escaped", "result": "pass", "note": "No archive.org or Wayback data reaches the page at view time; this repo has no runtime fetch of external data at all. Build-time values (in the dev repo) go through html.escape() or markdown. search.js and timeline.js (the only two scripts that touch the DOM beyond toggling classes) build results and tooltips with textContent and createElement only; timeline.js positions the tooltip with style.setProperty on numeric values it computes." },
+      { "item": "URLs from data are safe", "result": "pass", "note": "search.js builds only '#'+id, 'timeline.html#ev-'+number and 'sources.html?q='+encodeURIComponent(query) — no data-built href/src in this repo. The dev repo's build.py (check_links(), not in this repo) refuses any href/src at build time that is not http(s), mailto:, an anchor or one of the explorer's own files." },
+      { "item": "Harvested data is validated", "result": "n/a", "note": "This repository is generated output with no build step and nothing harvested at runtime; validation happens in the generator, build/build.py in Robin-IA/savannah-river-plant-explorer-dev, via check_links() as above." },
+      { "item": "Third-party code is pinned", "result": "n/a", "note": "No CDN or third-party scripts; app.js, search.js, timeline.js and frame-focus.js are the only scripts, all served from this repo." },
+      { "item": "No mixed content", "result": "pass", "note": "Checked every *.html for href=\"http://\" and any src= pointing off-origin: none. http: appears only in outbound citation links (plain text, not loaded by the page). A Content-Security-Policy meta (default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self') limits every page to its own origin." },
+      { "item": "Dependencies are pinned and maintained", "result": "n/a", "note": "No requirements.txt, package.json or CI workflow in this repo (those live in the dev repo, which builds the pages this repo serves)." },
+      { "item": "Dependencies have no known vulnerabilities", "result": "n/a", "note": "No dependencies in this repo." },
+      { "item": "Third parties a visitor's browser contacts", "result": "pass", "note": "None: images, CSS and JS are all served from this repo; archive.org/web.archive.org only appear as plain <a href> citation links the visitor chooses to follow." },
+      { "item": "What Pages publishes", "result": "pass", "note": "Repository is public by design. The served folder now holds only what the published site needs (pages, scripts, styles, img/, data/, books/) — the story's research notes, build scripts and check reports were moved out to the dev repo in this same change, so Pages no longer serves content/ or build/ at all." },
+      { "item": "Server input is validated", "result": "n/a", "note": "Static site, no server." },
+      { "item": "Configuration is safe to serve", "result": "n/a", "note": "Static site." },
+      { "item": "Errors are handled and do not leak", "result": "n/a", "note": "Static site; search is a substring filter in the browser with no query syntax." },
+      { "item": "Commands built from data", "result": "n/a", "note": "No subprocess calls in this repo." },
+      { "item": "Who can write", "result": "n/a", "note": "No contributions accepted by this repo; it is generated output, not edited by hand." },
+      { "item": "Fetches of submitted URLs", "result": "n/a", "note": "No contributions." },
+      { "item": "Scope of writes", "result": "n/a", "note": "No uploads." },
+      { "item": "Limits", "result": "n/a", "note": "No queue." },
+      { "item": "Model output is untrusted", "result": "n/a", "note": "No AI component at runtime; the story was drafted with Claude and is static, reviewed text." },
+      { "item": "Models are pinned", "result": "n/a", "note": "No models." }
+    ],
+    "accessibility": [
+      { "item": "1.1.1 Non-text content", "result": "pass", "note": "Logos have alt naming their destination; the banner map is decorative (alt=\"\") and the same map appears in the story with full alt text; the holder chart has a title and a visually hidden data table; timeline marks are links whose accessible names give date, event and holder, with the same events repeated as a text list." },
+      { "item": "1.3.1 Info and relationships", "result": "pass", "note": "h1 in the banner, then h2/h3 in order; legends are lists; sources and reactor tables use th scope; filters are a fieldset with legend; timeline filters are a labelled group of toggle buttons." },
+      { "item": "1.3.2 Meaningful sequence", "result": "pass", "note": "DOM order is header, intro, contents, article; no grid/flex reordering." },
+      { "item": "1.4.1 Use of color", "result": "pass", "note": "Holder tags carry text, not just color; timeline marks differ in shape (circle, square, diamond, triangle, ring) as well as color; story citations are underlined." },
+      { "item": "1.4.11 Non-text contrast", "result": "pass", "note": "Input borders #8a8a8a on white (3.5:1); focus ring 3px #4b64ff on every background checked." },
+      { "item": "1.4.4 Resize text / 1.4.12 Text spacing", "result": "pass", "note": "At 320px (mobile emulation) no horizontal scroll introduced on read.html, sources.html or timeline.html." },
+      { "item": "1.4.10 Reflow", "result": "pass", "note": "At 320px wide the page scrolls vertically only; the sources table and timeline SVG scroll independently within their own containers, reachable from the keyboard." },
+      { "item": "1.4.3 Contrast (minimum)", "result": "pass", "note": "Settled the axe 'incomplete' color-contrast findings by measurement; see resolutions above (A-6c64c1 and the pages grouped with it)." },
+      { "item": "2.4.4 Link purpose", "result": "pass", "note": "Citation links read as holder tag plus title (e.g. 'WB: SRS at Fifty ch. 7'); chapter cards and the chapter list link with the chapter's full title; Previous/Next name the chapter they lead to." },
+      { "item": "2.4.6 Headings and labels", "result": "pass", "note": "Each page has one h1 in the banner; chapter pages use h2 for sections; Chapter and Search labels are visible text on sources.html." },
+      { "item": "3.1.1 Language of page", "result": "pass", "note": "lang=\"en\" present on the pages checked; content is English." },
+      { "item": "2.1.1 Keyboard", "result": "pass", "note": "Native links, buttons, checkboxes, select and inputs only. Timeline marks are SVG links in the tab order; holder filters are buttons. No clickable div/span." },
+      { "item": "2.1.2 No keyboard trap", "result": "pass", "note": "No widget holds focus; tabbed through the PDF iframe on read.html without getting stuck (Shift+Tab leaves it)." },
+      { "item": "2.4.1 Bypass blocks", "result": "pass", "note": "Skip link to #main on every page checked; header, nav, main and footer landmarks present." },
+      { "item": "2.4.3 Focus order", "result": "pass", "note": "Tab order follows reading order; filtering does not move focus." },
+      { "item": "2.4.7 Focus visible", "result": "pass", "note": "Every link, button and summary shows the 3px #4b64ff :focus-visible outline; the PDF frame gets it via frame-focus.js, keyboard-verified this run (see A-bf27cf resolution)." },
+      { "item": "2.4.11 Focus not obscured", "result": "pass", "note": "No sticky header; nothing covers the focused element on the pages checked." },
+      { "item": "2.5.8 Target size", "result": "pass", "note": "Checkboxes sit inside labels whose whole text is the clickable target, comfortably over 24x24px and spaced apart." },
+      { "item": "1.4.13 Content on hover or focus", "result": "n/a", "note": "No hover/focus tooltips or popups in this version of the site (the timeline's labels are static text, not hover-triggered)." },
+      { "item": "2.2.2 Pause, stop, hide", "result": "n/a", "note": "Nothing moves or auto-updates." },
+      { "item": "3.2.2 On input", "result": "pass", "note": "Filters and search update results in place; submitting search scrolls to the results panel on explicit submit only." },
+      { "item": "3.3.2 Labels or instructions", "result": "pass", "note": "The 'Held in' legend and the Chapter/Search labels are visible text, not placeholders." },
+      { "item": "4.1.2 Name, role, value", "result": "pass", "note": "Timeline filters are buttons with aria-pressed following their state; chapter menu uses native details/summary; nav uses aria-current=\"page\"; filtered-out marks leave the tab order." },
+      { "item": "4.1.3 Status messages", "result": "pass", "note": "Sources count and the home page's search result count are role=\"status\" with aria-live=\"polite\"; typing in search does not move focus." },
+      { "item": "1.2.2 Captions", "result": "n/a", "note": "No video with speech hosted by this site; television.html links out to the TV News Archive's own player." },
+      { "item": "1.2.1 Audio-only transcript", "result": "n/a", "note": "No audio-only media." },
+      { "item": "1.2.3 / 1.2.5 Audio description", "result": "n/a", "note": "No video hosted by this site." },
+      { "item": "1.2.4 Captions (live)", "result": "n/a", "note": "No live media." },
+      { "item": "1.4.2 Audio control", "result": "n/a", "note": "Nothing plays sound." },
+      { "item": "1.3.3 Sensory characteristics", "result": "pass", "note": "Instructions reference labels and link text, not shape/color/position alone." },
+      { "item": "1.3.4 Orientation", "result": "pass", "note": "Fluid layout, no orientation lock; reflow already checked at 320px." },
+      { "item": "1.3.5 Identify input purpose", "result": "n/a", "note": "No fields asking for the visitor's own details." },
+      { "item": "1.4.5 Images of text", "result": "pass", "note": "All text is real text; images are photos, maps and logos, each with appropriate alt." },
+      { "item": "2.1.4 Character key shortcuts", "result": "n/a", "note": "No single-key shortcuts." },
+      { "item": "2.2.1 Timing adjustable", "result": "n/a", "note": "No time limits." },
+      { "item": "2.3.1 Three flashes", "result": "n/a", "note": "Nothing flashes." },
+      { "item": "2.4.2 Page titled", "result": "pass", "note": "Each page's <title> names the page and the site, e.g. 'Ebook Download · Atomic History: The Savannah River Story'." },
+      { "item": "2.4.5 Multiple ways", "result": "pass", "note": "Top nav, the home page's chapter cards, and site search all reach every page." },
+      { "item": "2.5.1 Pointer gestures", "result": "n/a", "note": "No multipoint/path gestures." },
+      { "item": "2.5.2 Pointer cancellation", "result": "pass", "note": "All actions are standard link/button clicks firing on click, not press." },
+      { "item": "2.5.3 Label in name", "result": "pass", "note": "Button/link accessible names start with their visible text (e.g. 'Download the EPUB', 'Start reading: Chapter 1')." },
+      { "item": "2.5.4 Motion actuation", "result": "n/a", "note": "Nothing triggered by device motion." },
+      { "item": "2.5.7 Dragging movements", "result": "n/a", "note": "No drag interactions." },
+      { "item": "3.1.2 Language of parts", "result": "n/a", "note": "No foreign-language passages; quoted sources are in English." },
+      { "item": "3.2.1 On focus", "result": "pass", "note": "Focusing a control never navigates or changes the page by itself." },
+      { "item": "3.2.3 Consistent navigation", "result": "pass", "note": "Same top nav, in the same order, on every page checked." },
+      { "item": "3.2.4 Consistent identification", "result": "pass", "note": "Holder tags (DL/WB/IA/TV/OL/EXT) and nav labels are named identically across pages." },
+      { "item": "3.2.6 Consistent help", "result": "pass", "note": "Feedback/collaborate links sit in the same About/footer location on every page." },
+      { "item": "3.3.1 Error identification", "result": "n/a", "note": "No form submits that can error; search with no results states 'No results' in text (role=status), not by color." },
+      { "item": "3.3.3 Error suggestion", "result": "n/a", "note": "No inputs with validation errors." },
+      { "item": "3.3.4 Error prevention", "result": "n/a", "note": "Read-only explorer, no submissions that commit the visitor to anything." },
+      { "item": "3.3.7 Redundant entry", "result": "n/a", "note": "No multi-step process." },
+      { "item": "3.3.8 Accessible authentication", "result": "n/a", "note": "No sign-in." }
+    ]
+  }
+}
